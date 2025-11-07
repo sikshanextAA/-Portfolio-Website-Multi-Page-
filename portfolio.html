@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>John Doe - Professional Portfolio</title>
+    <style>
+        /* --- Google Fonts & CSS Variables --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --primary-color: #00aaff;
+            --dark-bg: #111827;
+            --light-bg: #f9fafb;
+            --card-bg: #ffffff;
+            --text-light: #f3f4f6;
+            --text-dark: #374151;
+            --text-secondary: #9ca3af;
+            --border-color: #e5e7eb;
+        }
+
+        /* --- Global Styles & Reset --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            line-height: 1.7;
+        }
+        
+        /* --- Navigation Bar --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 50px;
+            z-index: 1001;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.4s ease, box-shadow 0.4s ease;
+        }
+        
+        .navbar.scrolled {
+            background-color: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .nav-logo {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+        
+        .nav-links { list-style: none; display: flex; gap: 35px; }
+        .nav-links a { color: var(--text-light); text-decoration: none; font-weight: 600; padding-bottom: 5px; position: relative; }
+        .nav-links a.active, .nav-links a:hover { color: var(--primary-color); }
+        .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--primary-color); transition: width 0.3s ease; }
+        .nav-links a.active::after, .nav-links a:hover::after { width: 100%; }
+
+        /* --- Page Container & Transitions --- */
+        main { position: relative; }
+        .page { display: none; min-height: 100vh; padding-top: 100px; }
+        .page.active { display: block; animation: fadeIn 0.8s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+        .page-title { text-align: center; font-size: 2.8em; margin-bottom: 60px; color: var(--text-dark); }
+        
+        /* --- Home Page --- */
+        #home { padding: 0; height: 100vh; background-color: var(--dark-bg); color: var(--text-light); display: flex; justify-content: center; align-items: center; text-align: center; position: relative; overflow: hidden; }
+        #particles-js { position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 1; }
+        .hero-content { position: relative; z-index: 2; }
+        .hero-content h1 { font-size: 4em; margin-bottom: 10px; }
+        .hero-content p { font-size: 1.8em; color: var(--primary-color); }
+        .typing-cursor { display: inline-block; width: 3px; height: 1.2em; background-color: var(--primary-color); animation: blink 0.7s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .btn { display: inline-block; margin-top: 30px; padding: 12px 30px; background: var(--primary-color); color: #fff; border-radius: 50px; text-decoration: none; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 170, 255, 0.4); }
+        .btn:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0, 170, 255, 0.6); }
+
+        /* --- Skills, Education, Experience, Portfolio Pages --- */
+        .grid-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .card { background: var(--card-bg); border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        
+        /* Skills Page */
+        .skill-card { padding: 30px; }
+        .skill-card h3 { color: var(--primary-color); margin-bottom: 15px; }
+        .skill-card ul { list-style: none; color: var(--text-secondary); }
+        .skill-card li { margin-bottom: 10px; }
+
+        /* Education Page */
+        .education-card { padding: 30px; border-left: 5px solid var(--primary-color); }
+        .education-card h3 { color: var(--text-dark); }
+        .education-card p { margin-bottom: 5px; }
+
+        /* Portfolio Page */
+        .portfolio-item img { width: 100%; height: 220px; object-fit: cover; }
+        .portfolio-content { padding: 25px; }
+        .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+        .tag { background: #eef2f5; color: var(--text-dark); padding: 5px 10px; border-radius: 15px; font-size: 0.8em; font-weight: 600; }
+        .project-links { margin-top: 20px; display: flex; gap: 15px; }
+        .project-links a { font-weight: 600; text-decoration: none; }
+
+        /* Experience (Timeline) Page */
+        .timeline { position: relative; max-width: 900px; margin: 0 auto; }
+        .timeline::after { content: ''; position: absolute; width: 4px; background-color: var(--border-color); top: 0; bottom: 0; left: 50%; margin-left: -2px; }
+        .timeline-item { padding: 10px 40px; position: relative; background-color: inherit; width: 50%; }
+        .timeline-item::after { content: ''; position: absolute; width: 20px; height: 20px; right: -12px; background-color: white; border: 4px solid var(--primary-color); top: 15px; border-radius: 50%; z-index: 1; }
+        .timeline-item.left { left: 0; }
+        .timeline-item.right { left: 50%; }
+        .timeline-item.right::after { left: -8px; }
+        .timeline-content { padding: 20px 30px; background-color: white; position: relative; border-radius: 8px; box-shadow: 0 3px 15px rgba(0,0,0,0.05); }
+
+        /* Contact Page */
+        .contact-info { text-align: center; }
+        .contact-info p { max-width: 600px; margin: 0 auto 40px; }
+
+        /* Footer */
+        footer { background: var(--dark-bg); color: var(--text-secondary); text-align: center; padding: 30px 20px; }
+        
+        /* Scroll Animation VFX */
+        .hidden { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+        .show { opacity: 1; transform: translateY(0); }
+
+        @media(max-width: 768px) {
+            .nav-links { display: none; }
+            .timeline::after { left: 10px; }
+            .timeline-item { width: 100%; padding-left: 50px; padding-right: 0; }
+            .timeline-item.left::after, .timeline-item.right::after { left: 2px; }
+            .timeline-item.right { left: 0%; }
+        }
+
+    </style>
+</head>
+<body>
+    
+    <header id="navbar" class="navbar">
+        <a href="#home" class="nav-logo">John Doe</a>
+        <ul class="nav-links">
+            <li><a href="#home" class="nav-link active">Home</a></li>
+            <li><a href="#about" class="nav-link">About</a></li>
+            <li><a href="#skills" class="nav-link">Skills</a></li>
+            <li><a href="#experience" class="nav-link">Experience</a></li>
+            <li><a href="#education" class="nav-link">Education</a></li>
+            <li><a href="#portfolio" class="nav-link">Portfolio</a></li>
+            <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+    </header>
+
+    <main>
+
+        <!-- Home Page -->
+        <section id="home" class="page active">
+            <div id="particles-js"></div>
+            <div class="hero-content">
+                <h1>Hi, I'm John Doe</h1>
+                <p><span id="typing-text"></span><span class="typing-cursor"></span></p>
+                <a href="#portfolio" class="btn">View My Work</a>
+            </div>
+        </section>
+
+        <!-- About Page -->
+        <section id="about" class="page">
+            <div class="container">
+                <h2 class="page-title hidden">About Me</h2>
+                <div class="hidden" style="display: flex; align-items: center; gap: 50px; flex-wrap: wrap;">
+                    <div style="flex: 1; text-align: center;">
+                        <img src="https://picsum.photos/id/237/300/300" alt="Profile" style="width: 250px; height: 250px; border-radius: 50%; object-fit: cover; border: 5px solid var(--primary-color);">
+                    </div>
+                    <div style="flex: 2;">
+                        <h3>Full-Stack Developer & Tech Enthusiast</h3>
+                        <p>I am a highly motivated developer with a strong passion for building elegant and efficient web applications. With expertise in both front-end and back-end development, I enjoy bringing ideas to life, from the initial concept to the final deployment. My goal is to create seamless user experiences backed by robust and scalable code.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Skills Page -->
+        <section id="skills" class="page" style="background-color: var(--dark-bg); color: var(--text-light);">
+            <div class="container">
+                <h2 class="page-title hidden" style="color: var(--text-light);">My Skills</h2>
+                <div class="grid-layout">
+                    <div class="card hidden">
+                        <div class="skill-card">
+                            <h3>Frontend</h3>
+                            <ul><li>HTML5 & CSS3</li><li>JavaScript (ES6+)</li><li>React & Next.js</li><li>Tailwind CSS</li></ul>
+                        </div>
+                    </div>
+                    <div class="card hidden">
+                        <div class="skill-card">
+                            <h3>Backend</h3>
+                            <ul><li>Node.js & Express</li><li>Python & Django</li><li>REST APIs</li><li>GraphQL</li></ul>
+                        </div>
+                    </div>
+                    <div class="card hidden">
+                        <div class="skill-card">
+                            <h3>Databases & Tools</h3>
+                            <ul><li>MongoDB & PostgreSQL</li><li>Docker & Kubernetes</li><li>Git & GitHub</li><li>AWS & Vercel</li></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Page -->
+        <section id="experience" class="page">
+            <div class="container">
+                <h2 class="page-title hidden">Work Experience</h2>
+                <div class="timeline">
+                    <div class="timeline-item left hidden">
+                        <div class="timeline-content">
+                            <h3>Full-Stack Developer</h3>
+                            <p><strong>Tech Solutions Inc.</strong> | Jan 2021 - Present</p>
+                            <ul><li>Developed and maintained web applications using React and Node.js.</li><li>Collaborated with a team of 5 to deliver high-quality software solutions.</li></ul>
+                        </div>
+                    </div>
+                    <div class="timeline-item right hidden">
+                        <div class="timeline-content">
+                            <h3>Junior Developer Intern</h3>
+                            <p><strong>Digital Creations LLC.</strong> | Jun 2020 - Dec 2020</p>
+                            <ul><li>Assisted in developing responsive user interfaces and fixing bugs.</li><li>Gained hands-on experience with agile development methodologies.</li></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Education Page -->
+        <section id="education" class="page">
+            <div class="container">
+                <h2 class="page-title hidden">Education</h2>
+                <div class="grid-layout">
+                    <div class="education-card hidden">
+                        <h3>B.Tech in Computer Science</h3>
+                        <p><strong>State University of Technology</strong></p>
+                        <p>2017 - 2021 | Graduated with Honors</p>
+                    </div>
+                    <div class="education-card hidden">
+                        <h3>Intermediate / High School</h3>
+                        <p><strong>City Public College</strong></p>
+                        <p>2015 - 2017 | Science Stream</p>
+                    </div>
+                     <div class="education-card hidden">
+                        <h3>Schooling</h3>
+                        <p><strong>St. Mary's High School</strong></p>
+                        <p>Completed in 2015</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Page -->
+        <section id="portfolio" class="page">
+            <div class="container">
+                <h2 class="page-title hidden">My Projects</h2>
+                <div class="grid-layout">
+                    <div class="card portfolio-item hidden">
+                        <img src="https://picsum.photos/seed/projectA/600/400" alt="Project 1">
+                        <div class="portfolio-content">
+                            <h3>E-commerce Platform</h3>
+                            <div class="tech-tags"><span class="tag">React</span><span class="tag">Node.js</span><span class="tag">MongoDB</span></div>
+                            <div class="project-links"><a href="#">Live Demo</a><a href="#">GitHub</a></div>
+                        </div>
+                    </div>
+                    <div class="card portfolio-item hidden">
+                        <img src="https://picsum.photos/seed/projectB/600/400" alt="Project 2">
+                        <div class="portfolio-content">
+                            <h3>Data Dashboard</h3>
+                            <div class="tech-tags"><span class="tag">Python</span><span class="tag">Django</span><span class="tag">PostgreSQL</span></div>
+                            <div class="project-links"><a href="#">Live Demo</a><a href="#">GitHub</a></div>
+                        </div>
+                    </div>
+                    <div class="card portfolio-item hidden">
+                        <img src="https://picsum.photos/seed/projectC/600/400" alt="Project 3">
+                        <div class="portfolio-content">
+                            <h3>Company Website</h3>
+                            <div class="tech-tags"><span class="tag">Next.js</span><span class="tag">Tailwind CSS</span><span class="tag">Vercel</span></div>
+                            <div class="project-links"><a href="#">Live Demo</a><a href="#">GitHub</a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Contact Page -->
+        <section id="contact" class="page">
+             <div class="container">
+                <div class="contact-info">
+                    <h2 class="page-title hidden">Get In Touch</h2>
+                    <p class="hidden">I'm currently looking for new opportunities. My inbox is always open, whether you have a question or just want to say hi, I'll try my best to get back to you!</p>
+                    <a href="mailto:your.email@example.com" class="btn hidden">Say Hello</a>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <footer>
+        <p>&copy; 2023 John Doe. All Rights Reserved.</p>
+    </footer>
+
+    <!-- SCRIPT SECTION -->
+    
+    <script>
+    var particlesJS=function(a,e){"use strict";var t=document.querySelector("#"+a),i=t.getContext("2d"),n=t.width,s=t.height;if(this.pJS={canvas:{el:t,w:n,h:s},particles:{color:"#fff",shape:"circle",opacity:1,size:2.5,size_random:!0,nb:200,line_linked:{enable_auto:!0,distance:100,color:"#fff",opacity:1,width:1,condensed_mode:{enable:!0,rotateX:65e3,rotateY:65e3}},anim:{enable:!0,speed:1},array:[]},interactivity:{enable:!0,mouse:{distance:100},detect_on:"canvas",mode:"grab",line_linked:{opacity:1},events:{onclick:{enable:!0,mode:"push",nb:4}}},retina_detect:!1,fn:{vendors:{interactivity:function(){}}}},e)for(var r in e)this.pJS[r]&&this.pJS[r].constructor==Object?this.pJS[r]=function(a,e){for(var t in e)a.hasOwnProperty(t)&&e.hasOwnProperty(t)&&(a[t]=e[t]);return a}(this.pJS[r],e[r]):this.pJS[r]=e[r];this.pJS.fn.canvasInit=function(){i.fillStyle=this.pJS.particles.color,i.strokeStyle=this.pJS.particles.line_linked.color,i.lineWidth=this.pJS.particles.line_linked.width}.bind(this),this.pJS.fn.canvasSize=function(){this.pJS.canvas.el.width=this.pJS.canvas.w,this.pJS.canvas.el.height=this.pJS.canvas.h,window.onresize=function(){this.pJS&&this.pJS.canvas&&this.pJS.canvas.el&&(this.pJS.canvas.w=this.pJS.canvas.el.offsetWidth,this.pJS.canvas.h=this.pJS.canvas.el.offsetHeight,this.pJS.retina_detect&&window.devicePixelRatio>1?(this.pJS.canvas.pxratio=window.devicePixelRatio,this.pJS.canvas.w*=this.pJS.canvas.pxratio,this.pJS.canvas.h*=this.pJS.canvas.pxratio,i.scale(this.pJS.canvas.pxratio,this.pJS.canvas.pxratio)):this.pJS.canvas.pxratio=1,this.pJS.canvas.el.width=this.pJS.canvas.w,this.pJS.canvas.el.height=this.pJS.canvas.h)}.bind(this)}.bind(this),this.pJS.fn.canvasPaint=function(){i.clearRect(0,0,this.pJS.canvas.w,this.pJS.canvas.h)}.bind(this),this.pJS.fn.canvasClear=function(){i.clearRect(0,0,this.pJS.canvas.w,this.pJS.canvas.h)}.bind(this),this.pJS.fn.particle=function(a,e,t){this.x=t?t.x:Math.random()*this.pJS.canvas.w,this.y=t?t.y:Math.random()*this.pJS.canvas.h,this.radius=this.pJS.particles.size_random?Math.random()*this.pJS.particles.size:this.pJS.particles.size,this.color=a,this.opacity=e,this.vx=(.5-Math.random())*this.pJS.particles.anim.speed,this.vy=(.5-Math.random())*this.pJS.particles.anim.speed,this.draw=function(){i.fillStyle=this.color,i.globalAlpha=this.opacity,i.beginPath(),i.arc(this.x,this.y,this.radius,0,2*Math.PI,!1),i.closePath(),i.fill()}.bind(this)}.bind(this),this.pJS.fn.particlesCreate=function(){for(var a=0;a<this.pJS.particles.nb;a++)this.pJS.particles.array.push(new this.pJS.fn.particle(this.pJS.particles.color,this.pJS.particles.opacity))}.bind(this),this.pJS.fn.particlesDraw=function(){i.beginPath(),this.pJS.fn.canvasPaint();for(var a=0;a<this.pJS.particles.array.length;a++)this.pJS.particles.array[a].draw()}.bind(this),this.pJS.fn.particlesAnimate=function(){for(var a=0;a<this.pJS.particles.array.length;a++){var e=this.pJS.particles.array[a];e.x+=e.vx,e.y+=e.vy,e.x>this.pJS.canvas.w-e.radius?e.x=e.radius:e.x<e.radius&&(e.x=e.radius),e.y>this.pJS.canvas.h-e.radius?e.y=e.radius:e.y<e.radius&&(e.y=e.radius);for(var t=a+1;t<this.pJS.particles.array.length;t++){var n=this.pJS.particles.array[t];if(this.pJS.particles.line_linked.enable_auto){var s=e.x-n.x,r=e.y-n.y,c=Math.sqrt(s*s+r*r);if(c<this.pJS.particles.line_linked.distance){var o=1-c/this.pJS.particles.line_linked.distance;i.strokeStyle=this.pJS.particles.line_linked.color,i.globalAlpha=o*this.pJS.particles.line_linked.opacity,i.lineWidth=this.pJS.particles.line_linked.width,i.beginPath(),i.moveTo(e.x,e.y),i.lineTo(n.x,n.y),i.stroke(),i.closePath()}}}}if(this.pJS.particles.line_linked.condensed_mode.enable){for(var s=0,a=0;a<this.pJS.particles.array.length;a++)for(var t=a+1;t<this.pJS.particles.array.length;t++){var e=this.pJS.particles.array[a],n=this.pJS.particles.array[t],s=e.x-n.x,r=e.y-n.y;s*s+r*r<this.pJS.particles.line_linked.distance*this.pJS.particles.line_linked.distance&&(s>0?e.vx+=s/this.pJS.particles.line_linked.condensed_mode.rotateX:e.vx-=s/this.pJS.particles.line_linked.condensed_mode.rotateX,r>0?e.vy+=r/this.pJS.particles.line_linked.condensed_mode.rotateY:e.vy-=r/this.pJS.particles.line_linked.condensed_mode.rotateY,s=0,t=this.pJS.particles.array.length)}}}.bind(this),this.pJS.fn.vendors.distanceParticles=function(a,e){var t=a.x-e.x,i=a.y-e.y;return Math.sqrt(t*t+i*i)},this.pJS.fn.vendors.interactivity=function(){if("canvas"==this.pJS.interactivity.detect_on&&this.pJS.interactivity.enable)this.pJS.canvas.el.onmousemove=function(a){this.pJS.interactivity.mouse.pos_x=a.offsetX||a.clientX,this.pJS.interactivity.mouse.pos_y=a.offsetY||a.clientY,this.pJS.retina_detect&&window.devicePixelRatio>1&&(this.pJS.interactivity.mouse.pos_x*=this.pJS.canvas.pxratio,this.pJS.interactivity.mouse.pos_y*=this.pJS.canvas.pxratio),this.pJS.fn.vendors.onmousemove()()}.bind(this),this.pJS.canvas.el.onmouseleave=function(a){this.pJS.interactivity.mouse.pos_x=null,this.pJS.interactivity.mouse.pos_y=null,this.pJS.fn.vendors.onmousemove()()}.bind(this)}.bind(this),this.pJS.fn.vendors.onmousemove=function(){var a=this.pJS.interactivity.mouse.pos_x,e=this.pJS.interactivity.mouse.pos_y;if(a&&e)for(var t=0;t<this.pJS.particles.array.length;t++){var n=this.pJS.particles.array[t],s=n.x-a,r=n.y-e,c=Math.sqrt(s*s+r*r);if(c<this.pJS.interactivity.mouse.distance){if("grab"==this.pJS.interactivity.mode){var o=1-c/this.pJS.interactivity.mouse.distance;i.strokeStyle=this.pJS.particles.line_linked.color,i.globalAlpha=o*this.pJS.interactivity.line_linked.opacity,i.lineWidth=this.pJS.particles.line_linked.width,i.beginPath(),i.moveTo(n.x,n.y),i.lineTo(a,e),i.stroke(),i.closePath()}if("bubble"==this.pJS.interactivity.mode){var s=n.x-a,r=n.y-e,c=Math.sqrt(s*s+r*r),o=1-c/this.pJS.interactivity.mouse.distance;c<this.pJS.interactivity.mouse.distance&&(i.fillStyle=this.pJS.particles.color,i.globalAlpha=o*this.pJS.particles.opacity,i.beginPath(),i.arc(n.x,n.y,this.pJS.particles.size*1.5,0,2*Math.PI,!1),i.closePath(),i.fill())}if("repulse"==this.pJS.interactivity.mode){var p=Math.atan2(r,s);n.vx=2.5*Math.cos(p),n.vy=2.5*Math.sin(p)}}}}.bind(this),this.pJS.fn.vendors.events=function(){if(this.pJS.interactivity.enable)"canvas"==this.pJS.interactivity.detect_on&&this.pJS.canvas.el.addEventListener("click",function(a){if("push"==this.pJS.interactivity.events.onclick.mode)for(var e=0;e<this.pJS.interactivity.events.onclick.nb;e++)this.pJS.particles.array.push(new this.pJS.fn.particle(this.pJS.particles.color,this.pJS.particles.opacity,{x:this.pJS.interactivity.mouse.pos_x,y:this.pJS.interactivity.mouse.pos_y}));if("remove"==this.pJS.interactivity.events.onclick.mode){for(var t=0;t<this.pJS.particles.array.length;t++)for(var i=t+1;i<this.pJS.particles.array.length;i++){var n=this.pJS.particles.array[t],s=this.pJS.particles.array[i];this.pJS.fn.vendors.distanceParticles(n,s)<this.pJS.interactivity.mouse.distance&&this.pJS.particles.array.splice(t,1)}}}.bind(this))}.bind(this),this.pJS.fn.vendors.destroy=function(){cancelAnimationFrame(this.pJS.fn.requestAnimFrame),t.remove(),pJS=void 0}.bind(this),this.pJS.fn.draw=function(){this.pJS.fn.particlesDraw(),this.pJS.particles.anim.enable&&this.pJS.fn.particlesAnimate(),this.pJS.interactivity.enable&&this.pJS.fn.vendors.interactivity(),this.pJS.fn.requestAnimFrame=requestAnimationFrame(this.pJS.fn.draw)}.bind(this),this.pJS.fn.init=function(){this.pJS.fn.canvasInit(),this.pJS.fn.canvasSize(),this.pJS.fn.particlesCreate(),this.pJS.fn.vendors.events()}.bind(this),this.pJS.fn.init(),this.pJS.fn.draw()};"object"==typeof window&&(window.particlesJS=particlesJS),"object"==typeof window&&(window.pJS=function(a,e){this.pJS=new particlesJS(a,e)});
+    </script>
+    <script>
+    particlesJS('particles-js', { "particles": { "number": { "value": 80, "density": { "enable": true, "value_area": 800 } }, "color": { "value": "#ffffff" }, "shape": { "type": "circle" }, "opacity": { "value": 0.5, "random": false }, "size": { "value": 3, "random": true }, "line_linked": { "enable": true, "distance": 150, "color": "#ffffff", "opacity": 0.4, "width": 1 }, "move": { "enable": true, "speed": 6, "direction": "none", "random": false, "straight": false, "out_mode": "out", "bounce": false } }, "interactivity": { "detect_on": "canvas", "events": { "onhover": { "enable": true, "mode": "repulse" }, "onclick": { "enable": true, "mode": "push" }, "resize": true }, "modes": { "repulse": { "distance": 100 } } }, "retina_detect": true });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.nav-link, .btn[href^="#"], .nav-logo');
+            const pages = document.querySelectorAll('.page');
+            const navbar = document.getElementById('navbar');
+            const typingText = document.getElementById('typing-text');
+            const phrases = ["Full-Stack Developer", "Cloud Enthusiast", "Creative Problem Solver"];
+            let phraseIndex = 0; let charIndex = 0; let isDeleting = false;
+            
+            function showPage(pageId) {
+                pages.forEach(p => p.classList.remove('active'));
+                const newPage = document.getElementById(pageId);
+                if (newPage) newPage.classList.add('active');
+                
+                document.querySelectorAll('.nav-link').forEach(l => {
+                    l.classList.remove('active');
+                    if(l.getAttribute('href') === `#${pageId}`) l.classList.add('active');
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    showPage(targetId);
+                    window.history.pushState(null, '', `#${targetId}`);
+                });
+            });
+
+            window.addEventListener('scroll', () => {
+                navbar.classList.toggle('scrolled', window.scrollY > 50);
+            });
+
+            function type() {
+                const currentPhrase = phrases[phraseIndex];
+                if (isDeleting) typingText.textContent = currentPhrase.substring(0, charIndex--);
+                else typingText.textContent = currentPhrase.substring(0, charIndex++);
+                
+                let typeSpeed = isDeleting ? 75 : 150;
+                if (!isDeleting && charIndex === currentPhrase.length) { typeSpeed = 2000; isDeleting = true; } 
+                else if (isDeleting && charIndex === 0) { isDeleting = false; phraseIndex = (phraseIndex + 1) % phrases.length; typeSpeed = 500; }
+                setTimeout(type, typeSpeed);
+            }
+            type();
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) entry.target.classList.add('show');
+                });
+            });
+            document.querySelectorAll('.hidden').forEach((el) => observer.observe(el));
+            
+            const initialPage = window.location.hash ? window.location.hash.substring(1) : 'home';
+            showPage(initialPage);
+        });
+    </script>
+</body>
+</html>
